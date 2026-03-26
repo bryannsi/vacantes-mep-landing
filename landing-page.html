@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Notificaciones de Vacantes MEP – Costa Rica</title>
+  <meta name="description" content="Servicio automatizado y transparente que notifica a docentes costarricenses sobre vacantes publicadas en el portal oficial del Ministerio de Educación Pública." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['DM Sans', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50:  '#f0f4fb',
+              100: '#dde7f5',
+              200: '#b9cfe9',
+              300: '#88acd7',
+              400: '#5280bf',
+              500: '#2f5fa8',
+              600: '#1e4a8c',
+              700: '#163972',
+              800: '#0f2a55',
+              900: '#091c3a',
+            },
+            slate: {
+              50:  '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              400: '#94a3b8',
+              500: '#64748b',
+              600: '#475569',
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a',
+            },
+            gold: {
+              400: '#f0a938',
+              500: '#d4881a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --navy-900: #091c3a;
+      --navy-700: #163972;
+      --navy-500: #2f5fa8;
+      --navy-200: #b9cfe9;
+      --gold:     #f0a938;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+
+    /* ── hero background ── */
+    .hero-bg {
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 30%, rgba(47,95,168,.18) 0%, transparent 60%),
+        linear-gradient(160deg, #091c3a 0%, #163972 55%, #0f2a55 100%);
+    }
+
+    /* ── subtle grid overlay ── */
+    .hero-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* ── decorative corner seal ── */
+    .seal {
+      width: 120px; height: 120px;
+      border: 3px solid rgba(240,169,56,.35);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .seal::after {
+      content: '';
+      position: absolute; inset: 6px;
+      border: 1px solid rgba(240,169,56,.25);
+      border-radius: 50%;
+    }
+
+    /* ── card hover lift ── */
+    .card-lift {
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(9,28,58,.12);
+    }
+
+    /* ── badge ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: rgba(47,95,168,.1);
+      border: 1px solid rgba(47,95,168,.25);
+      color: #1e4a8c;
+      font-size: .75rem; font-weight: 600; letter-spacing: .05em;
+      padding: .25rem .75rem; border-radius: 9999px;
+    }
+
+    /* ── section divider ── */
+    .divider {
+      width: 48px; height: 3px;
+      background: linear-gradient(90deg, var(--navy-500), var(--gold));
+      border-radius: 2px;
+    }
+
+    /* ── form input focus ── */
+    .form-input:focus {
+      outline: none;
+      border-color: #2f5fa8;
+      box-shadow: 0 0 0 3px rgba(47,95,168,.15);
+    }
+
+    /* ── nav scroll effect ── */
+    #navbar { transition: background .3s, box-shadow .3s; }
+    #navbar.scrolled {
+      background: rgba(9,28,58,.97) !important;
+      box-shadow: 0 2px 20px rgba(0,0,0,.25);
+    }
+
+    /* ── fade-in animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp .7s ease both; }
+    .delay-1 { animation-delay: .15s; }
+    .delay-2 { animation-delay: .30s; }
+    .delay-3 { animation-delay: .45s; }
+    .delay-4 { animation-delay: .60s; }
+
+    /* ── step connector line ── */
+    .step-line {
+      position: absolute;
+      top: 28px; left: calc(50% + 28px);
+      width: calc(100% - 56px);
+      height: 2px;
+      background: linear-gradient(90deg, #b9cfe9, transparent);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     NAV
+════════════════════════════════════════ -->
+<nav id="navbar" class="fixed top-0 inset-x-0 z-50 bg-navy-900/90 backdrop-blur-md">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="#" class="flex items-center gap-2.5 group">
+      <span class="w-8 h-8 rounded-full bg-navy-700 border border-navy-500 flex items-center justify-center text-white text-sm font-bold">M</span>
+      <span class="text-white font-semibold text-sm tracking-wide">NotificacionesMEP</span>
+    </a>
+    <div class="hidden md:flex items-center gap-8 text-sm text-navy-200">
+      <a href="#como-funciona" class="hover:text-white transition-colors">Cómo funciona</a>
+      <a href="#transparencia"  class="hover:text-white transition-colors">Transparencia</a>
+      <a href="#contacto"       class="hover:text-white transition-colors">Contacto</a>
+    </div>
+    <a href="#contacto" class="hidden md:inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-500 text-navy-900 text-sm font-semibold px-4 py-2 rounded-full transition-colors">
+      Suscribirse
+    </a>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<section class="hero-bg relative min-h-screen flex flex-col justify-center pt-16 overflow-hidden">
+  <div class="max-w-6xl mx-auto px-6 py-24 grid lg:grid-cols-2 gap-16 items-center relative z-10">
+
+    <!-- Left: copy -->
+    <div>
+      <div class="badge mb-6 fade-up">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        Proyecto Educativo · Costa Rica
+      </div>
+
+      <h1 class="font-serif text-white text-4xl md:text-5xl lg:text-[3.2rem] font-bold leading-tight fade-up delay-1">
+        Sistema de Notificaciones<br />
+        <span style="color:var(--gold)">de Vacantes MEP</span>
+      </h1>
+
+      <p class="mt-6 text-navy-200 text-lg leading-relaxed fade-up delay-2" style="max-width:520px">
+        Servicio automatizado, transparente y libre de spam que alerta a docentes costarricenses sobre nuevas plazas publicadas en el portal oficial del Ministerio de Educación Pública, en tiempo real y bajo su propio consentimiento.
+      </p>
+
+      <div class="mt-10 flex flex-wrap gap-4 fade-up delay-3">
+        <a href="#contacto" class="inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-500 text-navy-900 font-semibold px-6 py-3 rounded-full transition-colors shadow-lg">
+          Activar notificaciones
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#como-funciona" class="inline-flex items-center gap-2 border border-navy-400 text-navy-200 hover:text-white hover:border-white font-medium px-6 py-3 rounded-full transition-colors">
+          Ver cómo funciona
+        </a>
+      </div>
+
+      <!-- trust indicators -->
+      <div class="mt-12 flex flex-wrap gap-6 fade-up delay-4">
+        <div class="flex items-center gap-2 text-navy-300 text-sm">
+          <svg class="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Confirmed Opt-In (COI)
+        </div>
+        <div class="flex items-center gap-2 text-navy-300 text-sm">
+          <svg class="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Datos públicos MEP
+        </div>
+        <div class="flex items-center gap-2 text-navy-300 text-sm">
+          <svg class="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Zero spam policy
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: decorative card -->
+    <div class="hidden lg:flex justify-center items-center fade-up delay-2">
+      <div class="relative">
+        <!-- glow -->
+        <div class="absolute -inset-8 rounded-full opacity-20" style="background:radial-gradient(circle, var(--gold), transparent 70%);"></div>
+
+        <div class="seal mx-auto mb-8 relative z-10">
+          <div class="text-center">
+            <svg class="w-10 h-10 mx-auto text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+            <span class="block text-gold-400 text-[10px] font-bold tracking-widest uppercase mt-1">MEP</span>
+          </div>
+        </div>
+
+        <!-- mock notification card -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 w-80 shadow-2xl">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-full bg-navy-600 flex items-center justify-content-center flex-shrink-0 flex items-center justify-center">
+              <svg class="w-4 h-4 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+              <p class="text-white text-xs font-semibold">Nueva vacante publicada</p>
+              <p class="text-navy-200 text-xs mt-0.5">Docente de Matemáticas · Cartago</p>
+              <p class="text-navy-300 text-xs mt-1">Hace 2 minutos · Portal MEP</p>
+            </div>
+          </div>
+          <div class="mt-4 border-t border-white/10 pt-4 flex justify-between items-center">
+            <span class="text-navy-300 text-xs">Plazo: 5 días hábiles</span>
+            <a href="#" class="text-gold-400 text-xs font-semibold hover:underline">Ver detalles →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- bottom wave -->
+  <div class="absolute bottom-0 inset-x-0 overflow-hidden leading-none">
+    <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:60px;display:block;">
+      <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#f8fafc"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     CÓMO FUNCIONA
+════════════════════════════════════════ -->
+<section id="como-funciona" class="py-24 bg-slate-50">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="text-center mb-16">
+      <span class="badge mb-4">Proceso técnico</span>
+      <h2 class="font-serif text-navy-900 text-3xl md:text-4xl font-bold mt-3">Cómo funciona el sistema</h2>
+      <div class="divider mx-auto mt-4"></div>
+      <p class="mt-6 text-slate-500 text-lg max-w-2xl mx-auto">
+        Un flujo transparente y automatizado que respeta la información pública, la privacidad del usuario y los estándares internacionales de correo electrónico.
+      </p>
+    </div>
+
+    <!-- steps -->
+    <div class="grid md:grid-cols-4 gap-8 relative">
+
+      <!-- step 1 -->
+      <div class="card-lift bg-white rounded-2xl p-6 shadow-sm border border-slate-100 text-center relative">
+        <div class="w-14 h-14 rounded-full bg-navy-50 border-2 border-navy-200 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+        </div>
+        <span class="absolute top-5 right-5 text-3xl font-bold text-slate-100 select-none">01</span>
+        <h3 class="font-semibold text-navy-800 text-base mb-2">Extracción de datos públicos</h3>
+        <p class="text-slate-500 text-sm leading-relaxed">
+          Un servicio basado en <strong class="text-navy-700">Puppeteer</strong> realiza web scraping sobre el portal oficial del MEP (<em>mep.go.cr</em>), accediendo únicamente a información de concurso pública y disponible para cualquier ciudadano.
+        </p>
+      </div>
+
+      <!-- step 2 -->
+      <div class="card-lift bg-white rounded-2xl p-6 shadow-sm border border-slate-100 text-center relative">
+        <div class="w-14 h-14 rounded-full bg-navy-50 border-2 border-navy-200 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+        </div>
+        <span class="absolute top-5 right-5 text-3xl font-bold text-slate-100 select-none">02</span>
+        <h3 class="font-semibold text-navy-800 text-base mb-2">Procesamiento y deduplicación</h3>
+        <p class="text-slate-500 text-sm leading-relaxed">
+          Las vacantes detectadas se validan, normalizan y comparan con registros previos para enviar notificaciones únicamente cuando aparecen <strong class="text-navy-700">plazas nuevas o actualizadas</strong>, evitando correos redundantes.
+        </p>
+      </div>
+
+      <!-- step 3 -->
+      <div class="card-lift bg-white rounded-2xl p-6 shadow-sm border border-slate-100 text-center relative">
+        <div class="w-14 h-14 rounded-full bg-navy-50 border-2 border-navy-200 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <span class="absolute top-5 right-5 text-3xl font-bold text-slate-100 select-none">03</span>
+        <h3 class="font-semibold text-navy-800 text-base mb-2">Confirmed Opt-In (COI)</h3>
+        <p class="text-slate-500 text-sm leading-relaxed">
+          El usuario se suscribe y recibe un <strong class="text-navy-700">correo de confirmación obligatorio</strong>. Solo tras hacer clic en el enlace de verificación queda activo en la lista. Ningún correo se envía sin consentimiento explícito.
+        </p>
+      </div>
+
+      <!-- step 4 -->
+      <div class="card-lift bg-white rounded-2xl p-6 shadow-sm border border-slate-100 text-center relative">
+        <div class="w-14 h-14 rounded-full bg-navy-50 border-2 border-navy-200 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </div>
+        <span class="absolute top-5 right-5 text-3xl font-bold text-slate-100 select-none">04</span>
+        <h3 class="font-semibold text-navy-800 text-base mb-2">Entrega segura vía Resend</h3>
+        <p class="text-slate-500 text-sm leading-relaxed">
+          Los correos se envían a través de <strong class="text-navy-700">Resend.com</strong>, un proveedor de infraestructura transaccional con SPF, DKIM y DMARC configurados, garantizando trazabilidad y cumplimiento anti-spam.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- info notice -->
+    <div class="mt-12 bg-navy-50 border border-navy-100 rounded-2xl p-6 flex gap-4 items-start">
+      <div class="flex-shrink-0 w-10 h-10 rounded-full bg-navy-100 flex items-center justify-center">
+        <svg class="w-5 h-5 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div>
+        <h4 class="font-semibold text-navy-800 text-sm mb-1">Fuente de datos</h4>
+        <p class="text-slate-600 text-sm leading-relaxed">
+          Este sistema accede exclusivamente al portal público de concursos del MEP (<strong>mep.go.cr</strong>). No recopila información personal de docentes ni accede a sistemas internos restringidos. Los datos extraídos son equivalentes a los que cualquier persona puede consultar desde su navegador.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     TRANSPARENCIA Y ANTI-SPAM
+════════════════════════════════════════ -->
+<section id="transparencia" class="py-24 bg-white">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="grid lg:grid-cols-2 gap-16 items-start">
+
+      <!-- left: main policy -->
+      <div>
+        <span class="badge mb-4">Política oficial</span>
+        <h2 class="font-serif text-navy-900 text-3xl md:text-4xl font-bold mt-3">Transparencia y<br/>Política Anti-Spam</h2>
+        <div class="divider mt-4 mb-8"></div>
+
+        <div class="space-y-6 text-slate-600 text-[15px] leading-relaxed">
+          <p>
+            <strong class="text-navy-800">NotificacionesMEP.online</strong> es un proyecto educativo e independiente, creado con el propósito exclusivo de facilitar el acceso a información laboral pública para docentes costarricenses. No tiene fines comerciales ni lucrativos.
+          </p>
+
+          <div class="bg-green-50 border border-green-200 rounded-xl p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <svg class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span class="font-semibold text-green-800 text-sm">Declaración anti-spam</span>
+            </div>
+            <p class="text-green-900 text-sm leading-relaxed">
+              <strong>No enviamos correos masivos no solicitados.</strong> Cada usuario debe confirmar su suscripción de forma manual a través de un enlace de doble verificación enviado a su dirección de correo. Sin esta confirmación explícita, ningún mensaje es despachado.
+            </p>
+          </div>
+
+          <p>
+            Utilizamos el estándar de <strong class="text-navy-800">Confirmed Opt-In (COI)</strong>, reconocido por organismos internacionales como la referencia de mejores prácticas en el envío de correo electrónico legítimo. Este mecanismo garantiza que cada destinatario en nuestra lista ha dado su consentimiento activo e inequívoco.
+          </p>
+
+          <p>
+            Nuestro proveedor de infraestructura de correo es <strong class="text-navy-800">Resend.com</strong>, una plataforma transaccional de alta reputación con autenticación SPF, DKIM y política DMARC configurada sobre el dominio <em>notificacionesmep.online</em>. Toda la mensajería es trazable y auditable.
+          </p>
+        </div>
+      </div>
+
+      <!-- right: compliance pillars -->
+      <div class="space-y-5">
+        <!-- pillar 1 -->
+        <div class="card-lift bg-slate-50 border border-slate-100 rounded-2xl p-6 flex gap-5">
+          <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-navy-700 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+          </div>
+          <div>
+            <h4 class="font-semibold text-navy-800 mb-1">Suscripción voluntaria</h4>
+            <p class="text-slate-500 text-sm">El registro es 100 % iniciado por el usuario. Ningún correo electrónico es añadido a la lista sin solicitud previa del titular.</p>
+          </div>
+        </div>
+
+        <!-- pillar 2 -->
+        <div class="card-lift bg-slate-50 border border-slate-100 rounded-2xl p-6 flex gap-5">
+          <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-navy-700 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          </div>
+          <div>
+            <h4 class="font-semibold text-navy-800 mb-1">Doble verificación (COI)</h4>
+            <p class="text-slate-500 text-sm">Cada suscripción requiere un clic de confirmación desde el correo del usuario. Sin esa acción, la dirección no ingresa a la base de datos activa.</p>
+          </div>
+        </div>
+
+        <!-- pillar 3 -->
+        <div class="card-lift bg-slate-50 border border-slate-100 rounded-2xl p-6 flex gap-5">
+          <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-navy-700 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+          </div>
+          <div>
+            <h4 class="font-semibold text-navy-800 mb-1">Baja inmediata y sin fricciones</h4>
+            <p class="text-slate-500 text-sm">Cada notificación incluye un enlace de baja al pie. El usuario puede cancelar su suscripción en un clic, sin formularios adicionales ni demoras.</p>
+          </div>
+        </div>
+
+        <!-- pillar 4 -->
+        <div class="card-lift bg-slate-50 border border-slate-100 rounded-2xl p-6 flex gap-5">
+          <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-navy-700 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <div>
+            <h4 class="font-semibold text-navy-800 mb-1">Infraestructura autenticada</h4>
+            <p class="text-slate-500 text-sm">SPF, DKIM y DMARC configurados vía Resend.com. Los correos siempre provienen de un dominio verificado y auditado, con registros de envío disponibles.</p>
+          </div>
+        </div>
+
+        <!-- pillar 5 -->
+        <div class="card-lift bg-slate-50 border border-slate-100 rounded-2xl p-6 flex gap-5">
+          <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-navy-700 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          </div>
+          <div>
+            <h4 class="font-semibold text-navy-800 mb-1">Sin datos sensibles ni terceros</h4>
+            <p class="text-slate-500 text-sm">Solo almacenamos la dirección de correo del suscriptor. No compartimos, vendemos ni cedemos datos a terceros bajo ninguna circunstancia.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     CONTACTO
+════════════════════════════════════════ -->
+<section id="contacto" class="py-24 bg-slate-50">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="text-center mb-14">
+      <span class="badge mb-4">Soporte y consultas</span>
+      <h2 class="font-serif text-navy-900 text-3xl md:text-4xl font-bold mt-3">Contáctenos</h2>
+      <div class="divider mx-auto mt-4"></div>
+      <p class="mt-5 text-slate-500 text-lg max-w-xl mx-auto">
+        Para consultas sobre suscripciones, reportar problemas o solicitar la eliminación de datos, estamos disponibles en:
+      </p>
+      <a href="mailto:alertas@notificacionesmep.online" class="inline-flex items-center gap-2 mt-4 text-navy-600 font-semibold hover:text-navy-800 transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        alertas@notificacionesmep.online
+      </a>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-10 items-start">
+
+      <!-- form -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+        <h3 class="font-serif font-semibold text-navy-800 text-xl mb-6">Envíenos un mensaje</h3>
+
+        <div id="contact-form" class="space-y-5">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5" for="nombre">Nombre completo</label>
+            <input id="nombre" type="text" placeholder="Ej. María González" class="form-input w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 transition-all bg-slate-50" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5" for="email">Correo electrónico</label>
+            <input id="email" type="email" placeholder="su@correo.com" class="form-input w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 transition-all bg-slate-50" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5" for="asunto">Asunto</label>
+            <select id="asunto" class="form-input w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 transition-all bg-slate-50 appearance-none cursor-pointer">
+              <option value="">Seleccione un motivo</option>
+              <option>Consulta sobre suscripción</option>
+              <option>Solicitud de baja</option>
+              <option>Reporte técnico</option>
+              <option>Verificación de legitimidad</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5" for="mensaje">Mensaje</label>
+            <textarea id="mensaje" rows="4" placeholder="Escriba su mensaje aquí..." class="form-input w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 transition-all bg-slate-50 resize-none"></textarea>
+          </div>
+          <button onclick="handleSubmit()" class="w-full bg-navy-700 hover:bg-navy-800 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+            Enviar mensaje
+          </button>
+        </div>
+
+        <!-- success state (hidden by default) -->
+        <div id="form-success" class="hidden text-center py-8">
+          <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <h4 class="font-semibold text-navy-800 text-lg">¡Mensaje recibido!</h4>
+          <p class="text-slate-500 text-sm mt-2">Le responderemos a la brevedad posible.</p>
+        </div>
+      </div>
+
+      <!-- info cards -->
+      <div class="space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex gap-4">
+          <div class="w-10 h-10 flex-shrink-0 rounded-xl bg-navy-50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div>
+            <p class="font-semibold text-navy-800 text-sm mb-0.5">Tiempo de respuesta</p>
+            <p class="text-slate-500 text-sm">Respondemos consultas en un plazo máximo de 48 horas hábiles.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex gap-4">
+          <div class="w-10 h-10 flex-shrink-0 rounded-xl bg-navy-50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          </div>
+          <div>
+            <p class="font-semibold text-navy-800 text-sm mb-0.5">Entidades y verificadores</p>
+            <p class="text-slate-500 text-sm">Para organizaciones como Spamhaus o Microsoft SNDS que necesitan verificar la legitimidad de este dominio, responderemos con documentación técnica completa.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex gap-4">
+          <div class="w-10 h-10 flex-shrink-0 rounded-xl bg-navy-50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          </div>
+          <div>
+            <p class="font-semibold text-navy-800 text-sm mb-0.5">Correo de soporte</p>
+            <a href="mailto:alertas@notificacionesmep.online" class="text-navy-600 text-sm hover:underline">alertas@notificacionesmep.online</a>
+          </div>
+        </div>
+
+        <!-- compliance badge block -->
+        <div class="bg-navy-900 rounded-2xl p-6 text-center">
+          <p class="text-navy-300 text-xs uppercase tracking-widest font-semibold mb-3">Estándares cumplidos</p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <span class="bg-navy-800 border border-navy-700 text-navy-200 text-xs px-3 py-1 rounded-full">CAN-SPAM Act</span>
+            <span class="bg-navy-800 border border-navy-700 text-navy-200 text-xs px-3 py-1 rounded-full">CASL</span>
+            <span class="bg-navy-800 border border-navy-700 text-navy-200 text-xs px-3 py-1 rounded-full">RFC 5321</span>
+            <span class="bg-navy-800 border border-navy-700 text-navy-200 text-xs px-3 py-1 rounded-full">SPF / DKIM</span>
+            <span class="bg-navy-800 border border-navy-700 text-navy-200 text-xs px-3 py-1 rounded-full">DMARC</span>
+            <span class="bg-navy-800 border border-navy-700 text-navy-200 text-xs px-3 py-1 rounded-full">Confirmed Opt-In</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer class="bg-navy-900 text-navy-300">
+  <div class="max-w-6xl mx-auto px-6 py-14">
+    <div class="grid md:grid-cols-3 gap-10 mb-10">
+
+      <!-- brand -->
+      <div>
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-8 h-8 rounded-full bg-navy-700 border border-navy-600 flex items-center justify-center text-white text-sm font-bold">M</span>
+          <span class="text-white font-semibold text-sm">NotificacionesMEP</span>
+        </div>
+        <p class="text-sm leading-relaxed">
+          Sistema independiente de alertas de vacantes docentes. Construido para facilitar el acceso equitativo a la información pública del MEP.
+        </p>
+      </div>
+
+      <!-- links -->
+      <div>
+        <p class="text-white text-sm font-semibold mb-4">Navegación</p>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#como-funciona" class="hover:text-white transition-colors">Cómo funciona</a></li>
+          <li><a href="#transparencia"  class="hover:text-white transition-colors">Política anti-spam</a></li>
+          <li><a href="#contacto"       class="hover:text-white transition-colors">Contacto y soporte</a></li>
+          <li><a href="mailto:alertas@notificacionesmep.online" class="hover:text-white transition-colors">alertas@notificacionesmep.online</a></li>
+        </ul>
+      </div>
+
+      <!-- legal -->
+      <div>
+        <p class="text-white text-sm font-semibold mb-4">Legal</p>
+        <ul class="space-y-2 text-sm">
+          <li>Dominio: <span class="text-white">notificacionesmep.online</span></li>
+          <li>Infraestructura: <span class="text-white">Resend.com</span></li>
+          <li>Datos fuente: <span class="text-white">mep.go.cr (público)</span></li>
+          <li>País: <span class="text-white">Costa Rica 🇨🇷</span></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="border-t border-navy-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
+      <p>© 2026 NotificacionesMEP.online — Proyecto Educativo Independiente. Todos los derechos reservados.</p>
+      <p class="text-navy-500 text-xs">Este sitio no está afiliado, patrocinado ni respaldado por el MEP. Es una herramienta de utilidad pública.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Nav scroll effect
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Contact form mock submit
+  function handleSubmit() {
+    const nombre  = document.getElementById('nombre').value.trim();
+    const email   = document.getElementById('email').value.trim();
+    const mensaje = document.getElementById('mensaje').value.trim();
+
+    if (!nombre || !email || !mensaje) {
+      alert('Por favor complete todos los campos requeridos.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      alert('Por favor ingrese un correo electrónico válido.');
+      return;
+    }
+
+    document.getElementById('contact-form').classList.add('hidden');
+    document.getElementById('form-success').classList.remove('hidden');
+  }
+
+  // Intersection observer for subtle reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.card-lift').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
